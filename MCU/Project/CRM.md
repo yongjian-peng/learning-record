@@ -735,8 +735,37 @@ cmake --build 01_qt_qml_client\build --target aging_qt_client：通过。
 package_qt_client.ps1 -SkipWindeployQt：通过，package 内已复制 libcrypto-3-x64.dll
 
 
+单独构建 backend 镜像 31.235
+cd /srv/crm/deploy/ubuntu
 
+COMPOSE=(
+  -f compose.yml
+  -f compose.mysql.yml
+  -f compose.influxdb-emqx.yml
+  -f compose.clickhouse.yml
+)
 
+# 1. 重新创建 Backend
+docker compose --env-file .env \
+  "${COMPOSE[@]}" \
+  up -d --no-deps --force-recreate backend
+
+# 2. 检查 ClickHouse 开关
+docker exec crm-backend-1 python -c \
+'import os; print("CLICKHOUSE_HISTORY_ENABLED =", os.getenv("CLICKHOUSE_HISTORY_ENABLED"))'
+
+# 3. 检查 Backend 状态
+docker compose --env-file .env \
+  "${COMPOSE[@]}" ps backend
+ 
+ 重载 Nginx 并检查 API
+ docker compose --env-file .env \
+  "${COMPOSE[@]}" \
+  exec nginx nginx -t
+
+docker compose --env-file .env \
+  "${COMPOSE[@]}" \
+  exec nginx nginx -s reload
 
 
 

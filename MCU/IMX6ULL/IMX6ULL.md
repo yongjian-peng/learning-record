@@ -12,6 +12,11 @@ make
  
 setenv bootargs 'console=ttymxc0,115200 root=/dev/nfs nfsroot=192.168.10.246:/home/boot/linux/nfs/rootfs,proto=tcp rw ip=192.168.10.100:192.168.10.246:192.168.10.1:255.255.255.0::eth0:off' //设置 bootargs
 saveenv //保存环境变量
+
+
+
+
+
 ```
 
 

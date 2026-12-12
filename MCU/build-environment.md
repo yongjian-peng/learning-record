@@ -1,3 +1,67 @@
+# 编译记录
+
+```
+rk-bsp-ci 构建日志记录
+EETI_SUPER_OK=/qy-artifacts/daa8240e0098f74eafeda14ac14c71d80267ca5f-internal-native.F6NY99/image/.work.ZpjaBj/eeti/super.img
+NATIVE_PACKAGE_OK=/qy-artifacts/daa8240e0098f74eafeda14ac14c71d80267ca5f-internal-native.F6NY99/image/update.img
+INTERNAL_ARCHIVE=/qy-artifacts/daa8240e0098f74eafeda14ac14c71d80267ca5f-internal-native.F6NY99
+提交后打开 qy-internal-native 作业。通过标准是作业成功，日志出现 EETI_SUPER_OK、`NATIVE_PACKAGE_OK` 和 INTERNAL_ARCHIVE。
+
+作业的 Artifacts 提供 ci-result/build.log。整包保存在 labs 上，日志里的 /qy-artifacts/<目录> 对应 /srv/embedded/ci/qy/artifacts/<目录>，镜像在其 image/ 下
+
+获取到 input 值输入
+cd /srv/embedded/dev/pyj/kernel
+git ls-remote --exit-code origin refs/heads/qy/main
+
+tftp 目录
+TFTP_DIR=qy-v12/ci-eeti-daa8240.ef62eq
+B 板串口按 overlay → boot.img → ramdisk.img → boot.dtb 的顺序加载并启动
+
+本次 RAM 启动使用板载 super，新 super.img 和 update.img 的上板验收仍待进行
+只刷写 B 板的 super 分区，保留 boot 和 userdata
+
+.\adb.exe -t 15 shell su 0 getevent -lt /dev/input/event5 验证画线
+
+
+
+```
+
+
+
+# 指令记录
+
+```
+$adb = 'E:/Tools/scrcpy-win64-v4.0/adb.exe'
+& $adb devices -l 
+
+adb 改为 online
+.\adb.exe reconnect offline
+Start-Sleep -Seconds 3
+.\adb.exe devices -l
+
+
+setenv ethact ethernet@fe010000
+setenv ethrotate no
+setenv autoload no
+dhcp
+setenv serverip 192.168.31.224
+tftp 0x0a180000 qy-v12/netboot/android/releases/daa8240e0098f74eafeda14ac14c71d80267ca5f-internal-native.F6NY99-yggxqmdu/stock-overlay.dtbo
+crc32 0x0a180000 0x22f 0x0a19f000
+md.b 0x0a19f000 4
+mw.l 0x0a19f010 0x3d4e307a
+cmp.l 0x0a19f000 0x0a19f010 1
+
+setenv qy_netboot 'setenv ethact ethernet@fe010000; setenv ethrotate no; setenv autoload no; if dhcp && setenv serverip 192.168.31.224 && tftp 0x0a190000 qy-v12/netboot/android/boot.scr; then source 0x0a190000; else echo QY_NETBOOT_FAILED script download; false; fi'
+run qy_netboot
+
+安装apk
+$apk = 'E:/WorkSpace/RK3568/Andorid-build/artifacts/qy-v12-display-touch-20261121/packaging-verification/EETI-Calibrator-1.0.0.apk'
+.\adb.exe -t 17 install $apk
+
+```
+
+
+
 # 编译修复
 
 ```
